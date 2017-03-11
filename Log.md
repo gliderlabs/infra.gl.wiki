@@ -9,3 +9,7 @@ It was too late, though, I had already done a Terraform apply. It initially fail
 However, good to note down this behavior. 
 
 -progrium
+
+***
+
+It turns out `aws s3 sync` was not properly replacing cluster config files because they were the same file size. This is because the main differences would be the same length (VPC ID for example). So even after a `make pull`, the VPC ID would be wrong. Using `--exact-timestamps` does fix this, so the `make pull` task has been updated.
