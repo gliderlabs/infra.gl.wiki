@@ -7,3 +7,5 @@ It turns out AWS console had me log in again and when brought back to the VPC pa
 It was too late, though, I had already done a Terraform apply. It initially failed because I forgot to source `.env` which I had the right `TF_VAR` variables set for the Kubernetes local-provisioner command to work. Luckily you can just run again. However, this time it ran, but the `null_resource.cluster_ready` resource did not run, letting `null_resource.cluster_setup` run immediately after `null_resource.cluster`, meaning right after `kops create cluster`, which will fail because it won't be ready yet. I'm not sure why the ready resource didn't get run, but again, luckily, I can just run it again. I'm not sure this case needs to be resolved since an operator would know how to handle (re-run), and it shouldn't happen in the normal automated CI workflow.
 
 However, good to note down this behavior. 
+
+-progrium
