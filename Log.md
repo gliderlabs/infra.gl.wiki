@@ -15,3 +15,15 @@ However, good to note down this behavior.
 It turns out `aws s3 sync` was not properly replacing cluster config files because they were the same file size. This is because the main differences would be the same length (VPC ID for example). So even after a `make pull`, the VPC ID would be wrong. Using `--exact-timestamps` does fix this, so the `make pull` task has been updated.
 
 -progrium
+
+*** 
+
+Finally got infra.gl to run to completion from nothing in CI. It helped identify certain assumptions, like the default public key installed by `kops` is your user's RSA public key, which the CI environment didn't have. So I had added the gliderbot pubkey and made it use that. 
+
+In the end, it's great to know it works from scratch in CI, but `kops` writes your `kubectl` config file with the admin user. If this happens on CI then nobody has the admin credentials! Perhaps the right thing to do is to email them to us, however, for now, we don't *need* to run cluster creation from CI since it only needs to happen once and whenever we rebuild from scratch for whatever reason. So I'm going to recreate from my laptop.
+
+After that, the plan is to deploy the beta channel of Cmd.io (again) and document the process and smooth any remaining issues. Then I'm going to test cluster changes ... mainly resizing nodes ... via CI workflow and see that it works and that k8s keeps everything running. And then I'll try a rolling update like changing the SSH key. 
+
+Once that's done, I think I'll mostly be done with infra.gl for now. I need to squash the commits from all the CI experiments. And then set up the Cmd.io beta channel to deploy via a beta branch. Then write a run profile for alpha and deploy alpha on it, switch DNS to it, make sure it runs a production app fine for a week or so, and lastly recreate the *real* production cluster in the right accounts after clearing them out, and migrate to THAT one. By then we'll know how to stand up new clusters and migrate our entire infrastructure pretty well!
+
+-progrium
