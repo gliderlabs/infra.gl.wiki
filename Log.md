@@ -1,4 +1,16 @@
-## March 11, 2007 
+## March 12, 2017
+
+Today I recreated the cluster and replayed the Cmd.io bootstrap procedure before documenting it. I also experimented with changes to the Kubernetes cluster with Cmd.io running. I spent all day tweaking timings and discovered an experimental drain feature of kops, but I was not able to achieve no downtime cluster changes. In the current configuration, I believe the up to 1 min downtime comes from the Kubernetes Service not updating quickly enough when kops cordons the node and evicts the pods. 
+
+I tried without this and just relying on the ELB health checks, but the timing is so rough to get right. The ASG is created with the default cooldown of 5 minutes, which means if you want to coordinate anything, you have to wait 5 minutes between actions. I could not find a way to tell k8s or kops to set this. And I didn't see a way to tell AWS to have a different default without applying policies to the ASG (which we can't since Terraform doesn't manage it). This cooldown, on top of the long delays of terminating and spinning up and waiting for them to register, I'm not sure this would work without a node rolling interval of 10 min or more. However, CI will terminate a job after 10 min of inactivity, and also it becomes extremely obnoxious to try because we're talking 20 minute debug cycles.
+
+The current configuration uses kops draining, which for whatever reason still has some downtime. Perhaps this will be fixed when it comes out of feature flag. 
+
+Now that everything works and I've stopped debugging with CI (on both the CI environment image and kops), I've rebased master to eliminate all the pointless experimental commits necessary to debug and trigger CI. Luckily I don't think it matters, but it shouldn't become a habit. I should be able to do these experiments in a branch in the future. 
+
+-progrium
+
+## March 11, 2017 
 
 While trying to automate `kops update cluster` in CI, I had to find a way to make sure the config in `manifold/cluster` refers to the current/active infrastructure since it needs to be kept in sync with the `kops` managed config in S3. I decided to go by the "network ID" in `config`, which is the VPC ID. I checked it manually to see if I needed to pull and it was different from what I saw in the AWS console. I pulled and it was still different. I decided something must be wrong, so I decided to `taint` the VPC resource. 
 
