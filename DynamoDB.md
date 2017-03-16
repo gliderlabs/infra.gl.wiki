@@ -1,5 +1,6 @@
 ### Dynamobackup util
 * [Source](https://github.com/bchew/dynamodump)
+* has a single dep `boto`
 * doesn’t support consistent reads
 * uses default dynamodb page size
 * writes backup to local dump dir - `dump/$source_table`
