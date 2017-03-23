@@ -5,6 +5,7 @@
 * uses default dynamodb page size
 * writes backup to local dump dir - `dump/$source_table`
 * will not read aws config from ENV
+* dump dir removed if backup fails
 
 ``` sh
 # Backup alpha.cmd.io_config table
