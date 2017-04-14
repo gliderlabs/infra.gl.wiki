@@ -1,8 +1,6 @@
 ### Dynamobackup util
 * [Source](https://github.com/bchew/dynamodump)
 * has a single dep `boto`
-* doesn’t support consistent reads
-* uses default dynamodb page size
 * writes backup to local dump dir - `dump/$source_table`
 * will not read aws config from ENV
 * dump dir removed if backup fails
@@ -28,3 +26,6 @@ $ python dynamodump.py \
 	--region $AWS_DEFAULT_REGION
 ```
 
+Things to note, possibly change:
+* doesn’t support consistent reads
+* uses default dynamodb page size
